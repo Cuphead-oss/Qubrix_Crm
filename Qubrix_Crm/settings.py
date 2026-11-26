@@ -11,7 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
-
+import os
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -20,7 +20,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-=444gd#p5z$r7n14f#ysa()ak*65xz3w4w5w!rwbm#^+qy%#@f'
+SECRET_KEY =os.environ.get("Qubrix_crm")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -81,7 +81,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'qubrix_db',
         'USER': 'qubrix_user',
-        'PASSWORD': "subhyoyo@12",
+        'PASSWORD': os.environ.get("Qubrix_db_pass"),
         'HOST': '127.0.0.1',
         'PORT': '5432',
     }
