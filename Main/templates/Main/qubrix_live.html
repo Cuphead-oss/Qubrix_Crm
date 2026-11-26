@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qubrix CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#e8edf0;
+  --panel:#ffffff;
+  --ink:#0d2b2e;
+  --ink-soft:#4d6568;
+  --line:#cdd8dc;
+  --teal:#0f5c5f;
+  --signal:#f0a030;
+  --bad:#b3261e;
+  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#0a1a1c;
+    --panel:#112629;
+    --ink:#e6f0f1;
+    --ink-soft:#8fa9ac;
+    --line:#1f3a3e;
+    --teal:#3fb7ba;
+    --signal:#f5b04a;
+    --bad:#ff8a80;
+  }
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+
+#login{min-height:100%;display:grid;grid-template-columns:1.1fr 1fr}
+.brand{background:var(--teal);color:#f4fbfb;padding:56px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.brand h1{font-family:var(--display);font-weight:800;font-size:clamp(56px,9vw,128px);line-height:.88;letter-spacing:-.04em}
+.brand p{max-width:30ch;font-size:18px;opacity:.9}
+.pulse{width:14px;height:14px;border-radius:50%;background:var(--signal);display:inline-block;margin-right:10px;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(240,160,48,.7)}100%{box-shadow:0 0 0 18px rgba(240,160,48,0)}}
+.brand .tag{display:flex;align-items:center;font-family:var(--display);font-weight:500;font-size:18px}
+.formwrap{display:flex;align-items:center;justify-content:center;padding:40px}
+form{width:100%;max-width:360px;display:grid;gap:18px}
+form h2{font-family:var(--display);font-size:34px;font-weight:700;letter-spacing:-.02em}
+label{display:grid;gap:6px;font-weight:500}
+input{background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:12px 14px;width:100%}
+input:focus{border-color:var(--teal);outline:none}
+.btn{background:var(--ink);color:var(--paper);border:0;border-radius:6px;padding:13px 18px;font-weight:500;cursor:pointer}
+.btn:hover{background:var(--teal);color:#fff}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.ghost:hover{border-color:var(--ink);background:transparent;color:var(--ink)}
+.err{color:var(--bad);min-height:1.5em;font-weight:500}
+
+#app{min-height:100%}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--paper);display:flex;align-items:center;gap:20px;padding:14px 28px;flex-wrap:wrap}
+header strong{font-family:var(--display);font-size:22px;letter-spacing:-.02em}
+header .meta{margin-left:auto;display:flex;gap:22px;align-items:center;font-size:13px;opacity:.85;flex-wrap:wrap}
+header .btn.ghost{color:var(--paper);border-color:rgba(255,255,255,.3);padding:8px 14px}
+header .btn.ghost:hover{color:var(--paper);border-color:var(--signal)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--signal);display:inline-block;margin-right:7px}
+.dot.live{animation:pulse 1.8s ease-out infinite}
+.dot.off{background:var(--bad);animation:none}
+
+main{padding:28px;max-width:1700px;margin:0 auto}
+.top{display:flex;align-items:baseline;gap:14px;margin-bottom:20px}
+.top h2{font-family:var(--display);font-size:40px;font-weight:800;letter-spacing:-.03em}
+.count{font-family:var(--display);font-size:40px;font-weight:800;color:var(--signal)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(560px,100%),1fr));gap:16px}
+.item{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--signal);border-radius:4px;padding:22px 26px}
+.item.fresh{animation:flash 2.4s ease-out}
+@keyframes flash{0%{background:rgba(240,160,48,.35)}100%{background:var(--panel)}}
+.item h3{font-family:var(--display);font-size:22px;margin-bottom:14px}
+.item dl{display:grid;grid-template-columns:150px 1fr;gap:8px 20px}
+.item dt{color:var(--ink-soft);font-size:13px;text-transform:capitalize}
+.item dd{overflow-wrap:anywhere}
+.empty{padding:64px 20px;text-align:center;color:var(--ink-soft);background:var(--panel);border:2px dashed var(--line);border-radius:6px}
+.banner{background:var(--bad);color:#fff;padding:10px 28px;font-weight:500}
+
+@media (max-width:760px){
+  #login{grid-template-columns:1fr}
+  .brand{padding:32px;min-height:34vh}
+  header{padding:12px 16px}
+  main{padding:18px 16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<section id="login" hidden>
+  <div class="brand">
+    <div class="tag"><span class="pulse"></span>Live enquiries</div>
+    <h1>Qubrix<br>CRM</h1>
+    <p>Unassigned enquiries, as they arrive.</p>
+  </div>
+  <div class="formwrap">
+    <form id="loginForm" autocomplete="on">
+      <h2>Sign in</h2>
+      <label>Username<input id="u" name="username" autocomplete="username" required></label>
+      <label>Password<input id="p" name="password" type="password" autocomplete="current-password" required></label>
+      <div class="err" id="loginErr" role="alert"></div>
+      <button class="btn" id="loginBtn" type="submit">Sign in</button>
+    </form>
+  </div>
+</section>
+
+<section id="app" hidden>
+  <header>
+    <strong>Qubrix CRM</strong>
+    <div class="meta">
+      <span><span class="dot live" id="dot"></span><span id="status">Connecting</span></span>
+      <span id="tokenInfo">Token</span>
+      <span id="updated"></span>
+      <button class="btn ghost" id="logout" type="button">Sign out</button>
+    </div>
+  </header>
+  <div class="banner" id="banner" hidden></div>
+  <main>
+    <div class="top"><h2>Unassigned</h2><span class="count" id="count">0</span></div>
+    <div class="grid" id="grid"></div>
+  </main>
+</section>
+
+<script>
+const API_BASE = "";
+const LOGIN_URL = API_BASE + "/auth/users/";
+const REFRESH_URL = API_BASE + "/api/token/refresh/";
+const FEED_URL = API_BASE + "/feed-live/";
+const POLL_MS = 5000;
+const REFRESH_MARGIN_MS = 60000;
+
+const $ = id => document.getElementById(id);
+const store = {
+  get access(){ try{return localStorage.getItem("qx_access")}catch(e){return window.__a||null} },
+  get refresh(){ try{return localStorage.getItem("qx_refresh")}catch(e){return window.__r||null} },
+  set(a,r){
+    try{
+      if(a) localStorage.setItem("qx_access",a);
+      if(r) localStorage.setItem("qx_refresh",r);
+    }catch(e){ if(a) window.__a=a; if(r) window.__r=r; }
+  },
+  clear(){
+    try{ localStorage.removeItem("qx_access"); localStorage.removeItem("qx_refresh"); }catch(e){}
+    window.__a=null; window.__r=null;
+  }
+};
+
+let refreshTimer=null, pollTimer=null, tickTimer=null, refreshing=null, seen=new Set(), firstLoad=true;
+
+function expOf(token){
+  try{
+    const b=token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+    return JSON.parse(atob(b)).exp*1000;
+  }catch(e){return 0}
+}
+
+function show(view){
+  $("login").hidden = view!=="login";
+  $("app").hidden = view!=="app";
+}
+
+async function doRefresh(){
+  if(refreshing) return refreshing;
+  refreshing=(async()=>{
+    const r=store.refresh;
+    if(!r) throw new Error("no refresh");
+    const res=await fetch(REFRESH_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({refresh:r})});
+    if(!res.ok) throw new Error("refresh failed");
+    const d=await res.json();
+    store.set(d.access,d.refresh);
+    scheduleRefresh();
+    return d.access;
+  })();
+  try{ return await refreshing }finally{ refreshing=null }
+}
+
+function scheduleRefresh(){
+  clearTimeout(refreshTimer);
+  const exp=expOf(store.access||"");
+  const wait=Math.max(5000,exp-Date.now()-REFRESH_MARGIN_MS);
+  refreshTimer=setTimeout(async()=>{
+    try{ await doRefresh() }
+    catch(e){ endSession("Session expired. Sign in again.") }
+  },wait);
+}
+
+async function authFetch(url,opts={}){
+  const go=()=>fetch(url,{...opts,headers:{...(opts.headers||{}),Authorization:"Bearer "+store.access}});
+  let res=await go();
+  if(res.status===401){
+    try{ await doRefresh(); res=await go(); }
+    catch(e){ endSession("Session expired. Sign in again."); throw e; }
+  }
+  return res;
+}
+
+function flatten(obj,prefix="",out={}){
+  for(const [k,v] of Object.entries(obj||{})){
+    const key=prefix?prefix+"."+k:k;
+    if(v && typeof v==="object" && !Array.isArray(v) && prefix.split(".").length<2) flatten(v,key,out);
+    else out[key]=v;
+  }
+  return out;
+}
+
+function fmt(v){
+  if(v===null||v===undefined||v==="") return "—";
+  if(Array.isArray(v)) return v.join(", ")||"—";
+  if(typeof v==="string" && /^\d{4}-\d{2}-\d{2}T/.test(v)){
+    const d=new Date(v); if(!isNaN(d)) return d.toLocaleString();
+  }
+  return String(v);
+}
+
+function render(items){
+  $("count").textContent=items.length;
+  const grid=$("grid");
+  if(!items.length){
+    grid.innerHTML="";
+    const e=document.createElement("div");
+    e.className="empty";
+    e.textContent="No unassigned enquiries right now. New ones appear here automatically.";
+    grid.appendChild(e);
+    return;
+  }
+  const frag=document.createDocumentFragment();
+  const nextSeen=new Set();
+  for(const it of items){
+    const id=it.id??JSON.stringify(it);
+    nextSeen.add(id);
+    const card=document.createElement("article");
+    card.className="item"+(!firstLoad && !seen.has(id)?" fresh":"");
+    const h=document.createElement("h3");
+    const flat=flatten(it);
+    const idKey=Object.keys(flat).find(k=>k.split(".").pop()==="id"&&k!=="id")||"id";
+    h.textContent="Enquiry #"+fmt(flat[idKey]);
+    card.appendChild(h);
+    const dl=document.createElement("dl");
+    for(const [k,v] of Object.entries(flat)){
+      if(k==="id"||k===idKey) continue;
+      const dt=document.createElement("dt"); dt.textContent=k.split(".").pop().replace(/_/g," ");
+      const dd=document.createElement("dd"); dd.textContent=fmt(v);
+      dl.append(dt,dd);
+    }
+    card.appendChild(dl);
+    frag.appendChild(card);
+  }
+  grid.innerHTML="";
+  grid.appendChild(frag);
+  seen=nextSeen;
+  firstLoad=false;
+}
+
+function setLive(ok,text){
+  $("dot").className="dot "+(ok?"live":"off");
+  $("status").textContent=text;
+  $("banner").hidden=ok;
+  if(!ok) $("banner").textContent=text+". Retrying…";
+}
+
+async function poll(){
+  try{
+    const res=await authFetch(FEED_URL);
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const d=await res.json();
+    render(Array.isArray(d)?d:(d.results||[]));
+    setLive(true,"Live");
+    $("updated").textContent="Updated "+new Date().toLocaleTimeString();
+  }catch(e){
+    if(!store.access) return;
+    setLive(false,"Connection lost");
+  }
+}
+
+function tick(){
+  const exp=expOf(store.access||"");
+  const s=Math.max(0,Math.round((exp-Date.now())/1000));
+  $("tokenInfo").textContent="Token renews in "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+}
+
+function startSession(){
+  show("app");
+  firstLoad=true; seen=new Set();
+  scheduleRefresh();
+  poll();
+  clearInterval(pollTimer); pollTimer=setInterval(poll,POLL_MS);
+  clearInterval(tickTimer); tickTimer=setInterval(tick,1000); tick();
+}
+
+function endSession(msg){
+  clearTimeout(refreshTimer); clearInterval(pollTimer); clearInterval(tickTimer);
+  store.clear();
+  show("login");
+  $("loginErr").textContent=msg||"";
+  $("p").value="";
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const btn=$("loginBtn");
+  btn.disabled=true; $("loginErr").textContent="";
+  try{
+    const res=await fetch(LOGIN_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("u").value.trim(),password:$("p").value})});
+    if(!res.ok){
+      $("loginErr").textContent=res.status===401?"Wrong username or password, or this account has no access.":"Sign in failed. Try again.";
+      return;
+    }
+    const d=await res.json();
+    store.set(d.access,d.refresh);
+    startSession();
+  }catch(err){
+    $("loginErr").textContent="Can't reach the server.";
+  }finally{
+    btn.disabled=false;
+  }
+});
+
+$("logout").addEventListener("click",()=>endSession(""));
+
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden && store.refresh && !$("app").hidden){
+    if(expOf(store.access||"")-Date.now()<REFRESH_MARGIN_MS) doRefresh().catch(()=>endSession("Session expired. Sign in again."));
+    poll();
+  }
+});
+
+(async()=>{
+  if(store.refresh){
+    try{
+      if(expOf(store.access||"")-Date.now()<REFRESH_MARGIN_MS) await doRefresh();
+      startSession();
+      return;
+    }catch(e){ store.clear(); }
+  }
+  show("login");
+})();
+</script>
+</body>
+</html>

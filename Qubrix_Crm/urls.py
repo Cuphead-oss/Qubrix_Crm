@@ -24,5 +24,6 @@ urlpatterns = [
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('admin/', admin.site.urls),
     path('auth/',include('userauth.urls')),
-    path('feed-live/',include('feed.urls'))
+    path('feed-live/',include('feed.urls')),
+    path('',include('Main.urls'))
 ]
